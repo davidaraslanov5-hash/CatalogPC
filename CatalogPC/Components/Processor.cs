@@ -24,7 +24,62 @@ namespace CatalogPC.Components
             [JsonPropertyName("metadata")] public Meta Metadata { get; set; }
             [JsonPropertyName("series")] public string Series { get; set; }
 
+            [JsonPropertyName("microarchitecture")] public string Architecture { get; set; }
 
+            [JsonIgnore]
+            public IndexPower IndexPower { get; }
+
+            public CPU()
+            {
+                IndexPower = new IndexPower(this);
+            }
+        }
+
+        public class IndexPower
+        {
+            private readonly CPU _cpu;
+
+            public IndexPower(CPU cpu)
+            {
+                _cpu = cpu;
+            }
+
+            public double Score => _cpu.Cores.Total * _cpu.Clocks.Performance.Base * ArchitectureMultiplier(_cpu.Series, _cpu.Architecture);
+
+            private static double ArchitectureMultiplier(string Series, string Arch)
+            {
+                if (string.IsNullOrWhiteSpace(Series))
+                    return 0;
+                
+                //Интел процессоры
+                //Нужно добавить Xeon
+                if (Series.Contains("Ultra") && Series.Contains("300")) return 1.68;
+                if (Series.Contains("Ultra") && Series.Contains("200")) return 1.55;
+                if (Series.Contains("14000") || Series.Contains("13000")) return 1.42;
+                if (Series.Contains("12000")) return 1.38;
+                if (Series.Contains("11000")) return 1.18;
+                if (Series.Contains("10000")) return 1.0;
+                if (Series.Contains("9000") || (Series.Contains("8000"))) return 0.98;
+                if (Series.Contains("7000") || Series.Contains("6000")) return 0.90;
+                if (Series.Contains("5000") || Series.Contains("4000")) return 0.80;
+                if (Series.Contains("3000") || Series.Contains("2000")) return 0.70;
+                if (Series.Contains("Pentium")) return 0.50;
+                if (Series.Contains("Celeron")) return 0.45;
+
+                //AMD
+                if (Arch.Contains("Zen 6") || Arch.Contains("Zen 6c")) return 1.95;
+                if (Arch.Contains("Zen 5") || Arch.Contains("Zen 5c")) return 1.62;
+                if (Arch.Contains("Zen 4") || Arch.Contains("Zen 4c")) return 1.40;
+                if (Arch.Contains("Zen 3")) return 1.24;
+                if (Arch.Contains("Zen 2")) return 1.05;
+                if (Arch.Contains("Zen+")) return 0.92;
+                if (Arch.Contains("Zen")) return 0.88;
+                if (Arch.Contains("Excavator")) return 0.58;
+                if (Arch.Contains("Steamroller")) return 0.52;
+                if (Arch.Contains("Piledriver")) return 0.46;
+                if (Arch.Contains("Bulldozer")) return 0.45;
+                return 1;
+            }
         }
 
         public class CpuClocks
@@ -79,6 +134,8 @@ namespace CatalogPC.Components
             [JsonPropertyName("variant")] public string Variant { get; set; }
 
         }
+
+
     }
 
 }

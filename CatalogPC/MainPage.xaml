@@ -51,6 +51,7 @@
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Cores.CoresThreads}"/>
 
                     <VerticalStackLayout IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:ViewModelOne}}, Path=AdvancedInfo}">
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding IndexPower.Score}" TextColor="Green"/>
                         <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Architecture , StringFormat='Архитектура: {0}'}" />
                         <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Series , StringFormat='Серия: {0}'}" />
                         <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Clocks.Performance.Boost , StringFormat='Частота в бусте: {0} ГГц'}" />

@@ -1,4 +1,6 @@
-﻿using System;
+﻿using CatalogPC.Models;
+using FuzzySharp;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -7,8 +9,6 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using CatalogPC.Models;
-using FuzzySharp;
 
 namespace CatalogPC.Components
 {
@@ -43,14 +43,39 @@ namespace CatalogPC.Components
             {
                 _cpu = cpu;
             }
+            public string Score
+            {
+                get
+                {
+                    if (RawScore <= 0)
+                        return "Индекс мощности: Нет данных";
+                    double MaxReferenceScore = 137;
+                    double ratio = RawScore / MaxReferenceScore;
+                    double finalScore = Math.Pow(ratio, 0.55) * 100;
+                    if (finalScore > 100)
+                        return "Индекс мощности: 100+";
+                    else
+                        return $"Индекс мощности: {Math.Clamp((int)finalScore, 1, 100)}";
+                }
+            }
+            public double PowerCores => _cpu.Cores.Total * _cpu.Clocks.Performance.Base;
+            public double RawScore => CalculateRawScore(_cpu.Cores.Total, _cpu.Clocks.Performance.Base, _cpu.Series, _cpu.Architecture);
+            private static double CalculateRawScore(int Cores, double Clock, string Series, string Arch)
+            {
+                if (Cores <= 0 || Clock <= 0)
+                    return 0;
 
-            public double Score => _cpu.Cores.Total * _cpu.Clocks.Performance.Base * ArchitectureMultiplier(_cpu.Series, _cpu.Architecture);
+                double PowerCores = Cores * Clock;
+                double RawScore = PowerCores * ArchitectureMultiplier(Series, Arch);
+                return RawScore;
+            }
 
             private static double ArchitectureMultiplier(string Series, string Arch)
             {
                 if (string.IsNullOrWhiteSpace(Series))
                     return 0;
-                
+                if (string.IsNullOrWhiteSpace(Arch))
+                    return 0;
                 //Интел процессоры
                 //Нужно добавить Xeon
                 if (Series.Contains("Ultra") && Series.Contains("300")) return 1.68;

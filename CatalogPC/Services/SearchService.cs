@@ -64,17 +64,13 @@ namespace CatalogPC.Services
 
                     var result = Fuzz.PartialRatio(Name ?? string.Empty, cpuName);
                     var result_2 = Fuzz.PartialRatio(Name ?? string.Empty, cpuSocket);
-                    if (cpuArch.Contains(name, StringComparison.OrdinalIgnoreCase)
-                        || cpuSeries.Contains(name, StringComparison.OrdinalIgnoreCase))
-                        modelOne.SuitableComponents.Add(component);
-
-                    //if (cpuName.Contains(Name, StringComparison.OrdinalIgnoreCase)
-                    //    || cpuArch.Contains(name, StringComparison.OrdinalIgnoreCase)
-                    //    || cpuSeries.Contains(name, StringComparison.OrdinalIgnoreCase)
-                    //    || cpuSocket.Contains(Name, StringComparison.OrdinalIgnoreCase)
-                    //    || result >= 80 
-                    //    || result_2 >= 90)
-                    //    modelOne.SuitableComponents.Add(component); 
+                    if (cpuName.Contains(Name, StringComparison.OrdinalIgnoreCase)
+                        || cpuArch.Contains(name, StringComparison.OrdinalIgnoreCase)
+                        || cpuSeries.Contains(name, StringComparison.OrdinalIgnoreCase)
+                        || cpuSocket.Contains(Name, StringComparison.OrdinalIgnoreCase)
+                        || result >= 80 
+                        || result_2 >= 90)
+                        modelOne.SuitableComponents.Add(component); 
                 }
             }
             Debug.WriteLine($"количество {modelOne.ComponentsCPU.Count}");

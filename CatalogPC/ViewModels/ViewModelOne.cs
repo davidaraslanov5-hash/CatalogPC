@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Text;
+using System.Windows.Input;
 using static CatalogPC.Services.ComputerService;
 
 
@@ -69,12 +70,12 @@ namespace CatalogPC.ViewModels
         public string compatibilityMessage;
 
         //данные для теста совместимости
-        Processor.CPU CPU;
-        Motherboard.Board BOARD;
-        Videocard.GPU GPU;
-        RAM.Memory RAM;
 
-        List<RAM.Memory> Memories = new List<RAM.Memory>();
+
+        private List<ModelOne.Component> _foundComponents = new();
+
+        private const int PageSize = 100;
+        private bool _isLoadingMore = false;
 
         [RelayCommand]
         public void Test()
@@ -93,11 +94,6 @@ namespace CatalogPC.ViewModels
             ResultsSearch = new ObservableCollection<ModelOne.Component>(_foundComponents.Take(PageSize));
             NameFile = string.Empty;
         }
-
-        private List<ModelOne.Component> _foundComponents = new();
-
-        private const int PageSize = 50;
-        private bool _isLoadingMore = false;
 
 
         [RelayCommand]
@@ -118,6 +114,12 @@ namespace CatalogPC.ViewModels
             }
         }
 
+        Processor.CPU CPU;
+        Motherboard.Board BOARD;
+        Videocard.GPU GPU;
+        RAM.Memory RAM;
+
+        List<RAM.Memory> Memories = new List<RAM.Memory>();
 
         [RelayCommand]
         public void AddPart(ModelOne.Component component)
@@ -156,6 +158,7 @@ namespace CatalogPC.ViewModels
 
 
             CompatibilityMessage = computer.СompatibilityTest(PC);
+            MessagesVisible = true;
             Debug.WriteLine($"Кол-во плашек ОЗУ: {PC.Memories.Count}");
             Debug.WriteLine($"Сообщение {CompatibilityMessage}");
         }
@@ -194,14 +197,14 @@ namespace CatalogPC.ViewModels
             }
         }
 
-
-
         partial void OnSelectedComponentsChanged(string value)
         {
             LoadComponent(value);
         }
 
         //данные для отображения выбранного компонента
+
+
         [ObservableProperty]
         public bool isCPU;
 
@@ -235,6 +238,32 @@ namespace CatalogPC.ViewModels
                 ComponentType.RAM => (false, false, false, true),
                 _ => (false, false, false, false)
             };
+        }
+
+
+        [ObservableProperty]
+        public bool messagesVisible = false;
+
+        [ObservableProperty]
+        public bool advancedInfo = false;
+
+        [ObservableProperty]
+        public string showTextInfo = "Показать дополнительную информацию";
+
+        [RelayCommand]
+        public void ExtraInfo()
+        {
+            AdvancedInfo = !AdvancedInfo;
+            switch (AdvancedInfo)
+            {
+                case true:
+                    ShowTextInfo = "Скрыть дополнительную информацию";
+                    break;
+                case false:
+                    ShowTextInfo = "Показать дополнительную информацию";
+                    break;
+            }
+            Debug.WriteLine($"AdvancedInfo: {AdvancedInfo}");
         }
 
     }

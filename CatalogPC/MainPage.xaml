@@ -2,12 +2,22 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:local="clr-namespace:CatalogPC.Services"
+             xmlns:vm="clr-namespace:CatalogPC.ViewModels"
              x:Class="CatalogPC.MainPage"
              BackgroundColor="#F4F5F7">
 
     <ContentPage.Resources>
 
         <Style x:Key="CardLabel" TargetType="Label">
+            <Setter Property="TextColor" Value="Black"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="HorizontalOptions" Value="Center"/>
+            <Setter Property="HorizontalTextAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="3,3,3,8"/>
+        </Style>
+
+        <Style x:Key="AdvancedInfoLabel" TargetType="Label">
             <Setter Property="TextColor" Value="OrangeRed"/>
             <Setter Property="FontAttributes" Value="Bold"/>
             <Setter Property="FontSize" Value="16"/>
@@ -24,25 +34,54 @@
             <Setter Property="StrokeShape" Value="RoundRectangle 16"/>
         </Style>
 
+        <Style x:Key="ComponentButtonStyle" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="OrangeRed"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="WidthRequest" Value="120"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
 
         <DataTemplate x:Key="CPUDataTemplate">
             <Border Style="{StaticResource CardBorder}">
                 <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Metadata.Name}"/>
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Socket, StringFormat='Сокет: {0}'}"/>
-                    <Label Style="{StaticResource CardLabel}" Text="{Binding Cores.Total, StringFormat='Ядра: {0}'}"/>
-                    <Label Style="{StaticResource CardLabel}" Text="{Binding Cores.Threads, StringFormat='Потоки: {0}'}"/>
-                    <Label Style="{StaticResource CardLabel}" Text="{Binding Specs.Graphics.GraphicsCore, StringFormat='Графика: {0}'}"/>
+                    <Label Style="{StaticResource CardLabel}" Text="{Binding Clocks.Performance.Base , StringFormat='Частота: {0} ГГц'}" />
+
+                    <Label Style="{StaticResource CardLabel}" Text="{Binding Cores.CoresThreads}"/>
+
+                    <VerticalStackLayout IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:ViewModelOne}}, Path=AdvancedInfo}">
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding IndexPower.RawScore}" TextColor="Green"/>
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding IndexPower.Score}" TextColor="Green"/>
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Architecture , StringFormat='Архитектура: {0}'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Series , StringFormat='Серия: {0}'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Clocks.Performance.Boost , StringFormat='Частота в бусте: {0} ГГц'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Specs.Graphics.GraphicsCoreLabel}"/>
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Specs.Tdp, StringFormat='TDP: {0}W'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Specs.ECCMemorySupportLabel}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Specs.Memory.MaxRAMLabel, StringFormat='Максимум ОЗУ: {0}'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Specs.Memory.MemoryTypes, StringFormat='Поддержка форматов памяти: {0}'}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </DataTemplate>
 
         <DataTemplate x:Key="GPUDataTemplate">
-            <Border Style="{StaticResource CardBorder}">
+            <Border Style="{StaticResource CardBorder}" IsVisible="{Binding AdvancedInfo}">
                 <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Metadata.Name}"/>
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Memory, StringFormat='Видеопамять: {0}GB '}"/>
                     <Label Style="{StaticResource CardLabel}" Text="{Binding MemoryType, StringFormat='Тип памяти: {0}'}"/>
+
+                    <VerticalStackLayout IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:ViewModelOne}}, Path=AdvancedInfo}">
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Chipset}" TextColor="Green"/>
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding IndexPower.Score}" TextColor="Green"/>
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Tdp, StringFormat='TDP: {0}W'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding MemoryBusLabel}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Interface, StringFormat='Интерфейс: {0}'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding PowerInfo.PowerConnectors, StringFormat='Питание: {0}'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Metadata.ReleaseYearLabel}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </DataTemplate>
@@ -54,6 +93,13 @@
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Socket, StringFormat='Сокет: {0}'}"/>
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Memory.RamType, StringFormat='Тип памяти: {0}'}"/>
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Memory.Slots, StringFormat='Слоты памяти: {0}'}"/>
+                    
+                    
+                    <VerticalStackLayout IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:ViewModelOne}}, Path=AdvancedInfo}">
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Chipset, StringFormat='Чипсет: {0}'}" />
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding Memory.Max, StringFormat='Максимум ОЗУ: {0}GB'}"/>
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding FormFactor, StringFormat='Формат: {0}'}" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </DataTemplate>
@@ -63,7 +109,11 @@
                 <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="2">
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Metadata.Name}"/>
                     <Label Style="{StaticResource CardLabel}" Text="{Binding Module.CapacityGB_x1, StringFormat='1 планка: {0}GB '}"/>
-                    
+                    <Label Style="{StaticResource CardLabel}" Text="{Binding MemoryType, StringFormat='Формат: {0}'}"/>
+
+                    <VerticalStackLayout IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:ViewModelOne}}, Path=AdvancedInfo}">
+                        <Label Style="{StaticResource AdvancedInfoLabel}" Text="{Binding EccFormatLabel}"/>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
         </DataTemplate>
@@ -84,13 +134,14 @@
                                    RadioButtonGroup.GroupName="Components"
                                     RadioButtonGroup.SelectedValue="{Binding SelectedComponents}">
                 <Entry
-                HorizontalOptions="Center"
-                WidthRequest="400"
-                Background="White"
-                TextColor="Black"
-                Placeholder="Введите запрос..."
-                PlaceholderColor="Gray"
-                Text="{Binding NameFile, Mode=TwoWay}"
+                    HorizontalOptions="Center"
+                    WidthRequest="400"
+                    Background="White"
+                    TextColor="Black"
+                    Placeholder="Введите запрос..."
+                    PlaceholderColor="Gray"
+                    Text="{Binding NameFile, Mode=TwoWay}"
+                    ReturnCommand="{Binding TestCommand}"
                 ></Entry>
                 <RadioButton
                     WidthRequest="120"
@@ -131,6 +182,12 @@
                     Value="RAM"
                     
                 />
+                <Button
+                    Background="OrangeRed"
+                    TextColor="White"
+                    Text="{Binding ShowTextInfo}"
+                    Command="{Binding ExtraInfoCommand}"
+                    ></Button>
 
             </HorizontalStackLayout>
             <HorizontalStackLayout Grid.Row="1" Spacing="80" HorizontalOptions="Center">
@@ -146,15 +203,16 @@
                     Command="{Binding TestCommand}"
                     ></Button>
                 <Border Stroke="#DDDFE3"
+                    IsVisible="{Binding MessagesVisible}"
                     BackgroundColor="White"
                     Padding="15"
                     MaximumWidthRequest="500"
                     StrokeShape="RoundRectangle 16">
                     <VerticalStackLayout>
                         <Label
-                FontAttributes="Bold"
-                TextColor="Black"
-                Text="{Binding CompatibilityMessage}" ></Label>
+                    FontAttributes="Bold"
+                    TextColor="Black"
+                    Text="{Binding CompatibilityMessage}" ></Label>
                     </VerticalStackLayout>
                 </Border>
                 <Border
@@ -185,8 +243,8 @@
                             Text="{Binding Ram_}"    
                         ></Label>
                         <HorizontalStackLayout>
-                            <Button BackgroundColor="#F4F5F7" TextColor="Black" Text="-" Command="{Binding DeleteOneRAMCommand}"></Button>
-                            <Button BackgroundColor="#F4F5F7" TextColor="Black" Text="+" Command="{Binding AddOneRAMCommand}"></Button>
+                            <Button BackgroundColor="#F4F5F7" TextColor="Black" Text="-" Command="{Binding DeleteOneRAMCommand}" IsVisible="{Binding IsRAM}"></Button>
+                            <Button BackgroundColor="#F4F5F7" TextColor="Black" Text="+" Command="{Binding AddOneRAMCommand}" IsVisible="{Binding IsRAM}"></Button>
                         </HorizontalStackLayout>
                     </VerticalStackLayout>
                 </Border>
@@ -201,11 +259,14 @@
                 Background="OrangeRed"
                 Command="{Binding CompatibilityTestCommand}"
                 ></Button>
+                
+                
+                
             </HorizontalStackLayout>
         </Grid>
         <VerticalStackLayout>
             <CollectionView
-                HeightRequest="700"
+                HeightRequest="900"
                 Grid.Row="2"
                 SelectionMode="Single"
                 SelectionChangedCommand="{Binding AddPartCommand}"
@@ -223,6 +284,7 @@
                                      VerticalItemSpacing="15"
                                      HorizontalItemSpacing="15"
                                      />
+                    
                 </CollectionView.ItemsLayout>
             </CollectionView>
         </VerticalStackLayout>

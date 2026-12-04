@@ -1,10 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Diagnostics;
-using System.ComponentModel.Design;
+﻿
+
 using CatalogPC.Components;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.Design;
+using System.Diagnostics;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 
 namespace CatalogPC.Services
 {
@@ -25,7 +27,8 @@ namespace CatalogPC.Services
             bool SocketTrue = true;
             bool MemoryTrue = true; 
             int TotalRAM_GB = 0;
-
+            double EffectiveComponents = 0;
+            double BalanceComponents = 0;
 
             //по пути проверки будем менять на False если не устраивает совместимость
             if (pc == null || pc.board == null || pc.CPU == null) //проверка на ввод основных данных
@@ -104,6 +107,29 @@ namespace CatalogPC.Services
                 {
                     load = pc.CPU.Specs.Tdp + 100;
                     messages.Add($"Необходим БП мощностью в {(int)(load * 1.4)}W");
+                }
+            }
+
+            if (pc.CPU != null && pc.GPU != null) 
+            {
+                if (pc.CPU.IndexPower.RawScore != 0 && pc.GPU.IndexPower.RawScore != 0)
+                {
+                    double ratioCPU = pc.CPU.IndexPower.RawScore / 235;
+                    double finalScoreCPU = Math.Pow(ratioCPU, 0.55) * 100;
+
+                    double ratioGPU = pc.GPU.IndexPower.RawScore / 340;
+                    double finalScoreGPU = Math.Pow(ratioGPU, 0.55) * 100;
+
+                    EffectiveComponents = ((Math.Clamp(finalScoreCPU, 1, 100) * pc.CPU.IndexPower.ArchMPL) + Math.Clamp(finalScoreGPU, 1, 100));
+                    messages.Add($"Оценка производительности системы {(int)EffectiveComponents} из 100");
+
+                    BalanceComponents = (pc.CPU.IndexPower.Kcpu / pc.GPU.IndexPower.Kgpu);
+
+                    if (BalanceComponents < 0.9)
+                        messages.Add($"Оценка баланса системы {(decimal)BalanceComponents} - процессор слабый");
+                    else if (BalanceComponents > 2)
+                        messages.Add($"Оценка баланса системы {(decimal)BalanceComponents} - видеокарта слабая");
+                    else messages.Add($"Оценка баланса системы {(decimal)BalanceComponents} - система сбалансирована");
                 }
             }
             return string.Join(Environment.NewLine, messages); //возвращаем значение в строку   

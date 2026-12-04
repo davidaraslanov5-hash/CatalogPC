@@ -43,21 +43,26 @@ namespace CatalogPC.Components
             {
                 _cpu = cpu;
             }
+
+            //public double Kcpu => ArchMPL * (Math.Sqrt(_cpu.Cores.Total / 8.00)) * ScoreINT;
+            public double Kcpu => ArchMPL * (Math.Sqrt(_cpu.Cores.Total / 8.00)) ;
+            public double ScoreINT;
             public string Score
             {
                 get
                 {
                     if (RawScore <= 0)
                         return "Индекс мощности: Нет данных";
-                    double MaxReferenceScore = 137;
+                    double MaxReferenceScore = 235;
                     double ratio = RawScore / MaxReferenceScore;
                     double finalScore = Math.Pow(ratio, 0.55) * 100;
-                    if (finalScore > 100)
-                        return "Индекс мощности: 100+";
-                    else
-                        return $"Индекс мощности: {Math.Clamp((int)finalScore, 1, 100)}";
+                    ScoreINT = Math.Clamp(finalScore, 1, 100) * ArchMPL;
+                    return $"Индекс мощности: {Math.Clamp((int)finalScore, 1, 100)}";
+                    //return $"Индекс мощности: {Math.Clamp((int)finalScore, 1, 100)}";
                 }
             }
+
+            public double ArchMPL => ArchitectureMultiplier(_cpu.Series, _cpu.Architecture);
             public double PowerCores => _cpu.Cores.Total * _cpu.Clocks.Performance.Base;
             public double RawScore => CalculateRawScore(_cpu.Cores.Total, _cpu.Clocks.Performance.Base, _cpu.Series, _cpu.Architecture);
             private static double CalculateRawScore(int Cores, double Clock, string Series, string Arch)
@@ -70,7 +75,7 @@ namespace CatalogPC.Components
                 return RawScore;
             }
 
-            private static double ArchitectureMultiplier(string Series, string Arch)
+            public static double ArchitectureMultiplier(string Series, string Arch)
             {
                 if (string.IsNullOrWhiteSpace(Series))
                     return 0;
@@ -103,7 +108,7 @@ namespace CatalogPC.Components
                 if (Arch.Contains("Steamroller")) return 0.52;
                 if (Arch.Contains("Piledriver")) return 0.46;
                 if (Arch.Contains("Bulldozer")) return 0.45;
-                return 1;
+                return 0.40;
             }
         }
 

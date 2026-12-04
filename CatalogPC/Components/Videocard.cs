@@ -104,6 +104,7 @@ namespace CatalogPC.Components
                     double ratio = RawScore / MaxReferenceScore;
                     // Степень 0.55 сглаживает отрыв ультра-флагманов, чтобы карты среднего класса получали адекватные 45-65 баллов вместо 20
                     double finalScore = Math.Pow(ratio, 0.55) * 100;
+                    ScoreINT = Math.Clamp(finalScore, 1, 100) * ArchitectureMultiplier(_gpu.Chipset);
                     return $"Индекс мощности: {Math.Clamp((int)finalScore, 1, 100)}"; //ужимаем наш ответ в 1 / 100 чтобы было понятнее
                 }
             }
@@ -136,6 +137,10 @@ namespace CatalogPC.Components
 
             public double Bandwidth => (EffectiveMemoryClock * _gpu.MemoryBus) / 8000.0; //пропускная способность, могли бы поделить сначала на 8 (перевести биты в байты), а потом на 1000 (MB\s в GB\s)
             public double RawScore => CaclulateRawScore(TFLOPS, ArchitectureMultiplier(_gpu.Chipset), Bandwidth, _gpu.Memory);
+
+            public double Kgpu => ArchitectureMultiplier(_gpu.Chipset) * (Math.Sqrt(_gpu.Memory / 8.00));
+            //public double Kgpu => ArchitectureMultiplier(_gpu.Chipset) * (Math.Sqrt(_gpu.Memory / 8.00) * ScoreINT); 
+            public double ScoreINT;
 
             //второй параметр это балл за чипсет, чем новее тем больше балл
             private static double CaclulateRawScore(double tflops, double kArch, double bandwidth, int vramGb)
